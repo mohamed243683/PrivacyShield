@@ -60,7 +60,7 @@ def login():
     if g.db.execute("SELECT * FROM blocked_ips WHERE ip = ?", (g.ip,)).fetchone():
         log_login(username, "blocked")
         return render_template("login.html", error="Your IP has been blocked."), 403
-    if user and user["is_locked"]:
+    if user and (user["is_locked"] or user["must_reset"]):
         log_login(username, "locked")
         return render_template("login.html", error="This account is locked. Please contact NilePay."), 423
 

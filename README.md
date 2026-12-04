@@ -18,18 +18,18 @@ Open http://127.0.0.1:5000. The security page is at http://127.0.0.1:5000/admin/
 
 ## Files
 
-| File | What it does |
-|---|---|
-| `app.py` | NilePay website: login, account page, statement download, transfer, admin alerts page |
-| `db.py` | Creates the database and adds 20 fake customers (passwords are hashed) |
-| `normal_traffic.py` | 12 normal customers logging in from different IPs |
-| `attack.py` | Brute force on `ahmed` using `wordlist.txt`, then steals his data and moves his money |
-| `detector.py` | Reads `logs/login.log` and checks rules R1, R2, R3, then blocks/locks automatically |
-| `config.py` | Threshold (5 fails in 60s), app lockout on/off, backup settings |
-| `backup.py` | Copies the database to `backups/` with a SHA-256 hash, keeps the last 5 |
-| `restore.py` | Checks the hash, stops the app, puts the backup back, starts the app, prints the time |
-| `admin.py` | Reset, status, show balance, new password, unblock |
-| `RUNBOOK.md` | What the team does when a breach happens |
+| File | What it does | Built by |
+|---|---|---|
+| `app.py`, `db.py`, `templates/` | NilePay website, database, 20 fake customers (hashed passwords), login log | Person 1 |
+| `normal_traffic.py` | 12 normal customers logging in from different IPs | Person 2 |
+| `attack.py`, `wordlist.txt` | Brute force on `ahmed`, then steals his data and moves his money | Person 2 |
+| `detector.py`, `config.py` | Rules R1, R2, R3 with the threshold, blocks and locks automatically | Person 3 |
+| `backup.py`, `restore.py` | Backup with SHA-256 hash, timed restore | Person 4 |
+| `admin.py` | Reset, status, show balance, new password, unblock | Person 4 |
+| `RUNBOOK.md` | What the team does when a breach happens | Person 4 |
+| `BUILD_LOG.md`, `CONTRIBUTION.md` | Build log and contribution statement for the report appendix | Everyone |
+
+Replace "Person 1-4" with your names.
 
 ## Detection rules
 
