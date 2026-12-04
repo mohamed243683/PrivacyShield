@@ -14,8 +14,9 @@ recent_fails = {}  # ip -> times of failed logins (for the app lockout)
 
 
 def write_log(data):
-    # X-Fake-Time lets insider.py pretend it's 2am (same idea as faking IPs)
-    data["time"] = request.headers.get("X-Fake-Time", datetime.now().isoformat(timespec="seconds"))
+    data["time"] = datetime.now().isoformat(timespec="seconds")
+    if config.DEMO_MODE and "X-Fake-Time" in request.headers:
+        data["time"] = request.headers["X-Fake-Time"]  # insider.py pretends it's 2am
     with open(config.LOG, "a") as f:
         f.write(json.dumps(data) + "\n")
 
@@ -28,8 +29,9 @@ def log_login(username, result):
 @app.before_request
 def before():
     g.db = db.connect()
-    # our scripts send a fake IP in this header so we can test many IPs on one laptop
-    g.ip = request.headers.get("X-Forwarded-For", request.remote_addr)
+    g.ip = request.remote_addr
+    if config.DEMO_MODE and "X-Forwarded-For" in request.headers:
+        g.ip = request.headers["X-Forwarded-For"]  # our scripts fake many IPs from one laptop
 
 
 @app.teardown_request
@@ -133,7 +135,8 @@ def staff_export():
     user = current_user()
     if not user or user["role"] != "staff":
         return "Staff only", 403
-    customers = g.db.execute("SELECT * FROM users WHERE role = 'customer'").fetchall()
+    # x_mule is the attacker's account from the brute force demo, not a real customer
+    customers = g.db.execute("SELECT * FROM users WHERE role = 'customer' AND username != 'x_mule'").fetchall()
     write_log({"event": "staff_export", "ip": g.ip, "username": user["username"], "rows": len(customers)})
     csv = "username,name,national_id,phone,balance\n"
     for c in customers:

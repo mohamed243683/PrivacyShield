@@ -14,7 +14,7 @@ cmd = sys.argv[1]
 conn = db.connect() if cmd != "reset" else None
 
 if cmd == "reset":
-    for f in [config.DB, config.LOG, "app.pid"]:
+    for f in [config.DB, config.LOG]:
         if os.path.exists(f):
             os.remove(f)
     db.setup()

@@ -8,10 +8,10 @@ Use this when `detector.py` raises R1, R2, R3 or R4.
 
 | Role | Name | Job |
 |---|---|---|
-| Incident lead | ______ | Makes the decisions and coordinates the team |
-| Technical responder | ______ | Runs `detector.py`, `admin.py` and `restore.py` |
-| Communications | ______ | Tells customers, management and the regulator |
-| Recorder | ______ | Writes down every action with the time |
+| Incident lead | Hazem | Makes the decisions and coordinates the team |
+| Technical responder | Hazem | Runs `detector.py`, `admin.py` and `restore.py` |
+| Communications | Marwan | Tells customers, management and the regulator |
+| Recorder | Marwan | Writes down every action with the time |
 
 ## 1. Detection
 - `detector.py --live` watches `logs/login.log`. Alerts also show on `/admin/alerts`.
@@ -37,11 +37,12 @@ Use this when `detector.py` raises R1, R2, R3 or R4.
 - Check with `python admin.py balance <user>` that the data is correct again.
 - Anything done between the backup and the restore is lost (RPO), so re-enter real transactions from that gap using the log.
 - Confirm the customer's identity, then `python admin.py new-password <user> <password>` unlocks the account.
+- `logs/` is not inside the backup (only `nilepay.db` is), so the login log, our evidence, survives a restore.
 
 ## 5. Communication
 - **Management:** an internal report on the same day.
-- **Regulator:** Egypt's Personal Data Protection Law (Law 151/2020) and its Executive Regulations say we must tell the Personal Data Protection Center (PDPC) within 72 hours of finding out about the breach.
-- **Customers:** affected customers must be told within 3 working days after notifying the PDPC: what happened, that the account was secured, to use their new password and to check their transactions.
+- **Regulator:** we must tell the Personal Data Protection Center (the Center) within 72 hours of finding out about the breach. This comes from Egypt's Personal Data Protection Law (Law 151/2020), Article 7, and its Executive Regulations (Ministerial Decision 816/2025), Article 5.
+- **Customers:** affected customers must be told within 3 working days after notifying the Center: what happened, that the account was secured, to use their new password and to check their transactions.
 
 ## 6. Lessons learned
 - Review the threshold (5 fails / 60s). Slow attacks can stay under it.

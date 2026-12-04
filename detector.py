@@ -10,9 +10,11 @@ total_fails = {}   # ip -> all failed logins
 r1_ips = set()     # ips that triggered R1
 breached = set()   # ips that logged in after R1
 reported = set()   # (ip, event) already reported for R3
+found = []         # every alert raised in this run
 
 
 def save_alert(rule, entry, details):
+    found.append(rule)
     conn = db.connect()
     conn.execute("INSERT INTO alerts (time, type, ip, username, details) VALUES (?, ?, ?, ?, ?)",
                  (entry["time"], rule, entry["ip"], entry["username"], details))
@@ -51,7 +53,8 @@ def check(entry):
         if len(recent_fails[ip]) >= config.FAIL_LIMIT and ip not in r1_ips:
             r1_ips.add(ip)
             seconds = int(now - recent_fails[ip][0])
-            details = f"{len(recent_fails[ip])} fails in {seconds}s - target: {user}"
+            took = "within a second" if seconds < 1 else f"in {seconds}s"
+            details = f"{len(recent_fails[ip])} fails {took} - target: {user}"
             print(f"[ALERT]  R1 Brute force - IP {ip} - {details}")
             save_alert("R1", entry, details)
             block_ip(ip, "R1 brute force")
@@ -100,5 +103,5 @@ if __name__ == "__main__":
         # batch mode: check the whole log once
         for line in open(config.LOG):
             check(json.loads(line))
-        if not r1_ips:
+        if not found:
             print("No alerts, everything looks normal.")

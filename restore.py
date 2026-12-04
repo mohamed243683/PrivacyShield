@@ -8,7 +8,12 @@ import config
 import db
 from backup import sha256
 
-backups = sorted(f for f in os.listdir(config.BACKUP_DIR) if f.endswith(".db"))
+backups = []
+if os.path.isdir(config.BACKUP_DIR):
+    backups = sorted(f for f in os.listdir(config.BACKUP_DIR) if f.endswith(".db"))
+if not backups:
+    sys.exit("No backups yet. Run python backup.py first.")
+
 for i, name in enumerate(backups, 1):
     print(f"{i}. {name}")
 choice = input("Which backup? (Enter = latest) ")
@@ -28,9 +33,12 @@ conn.close()
 
 # stop the app, put the backup in place, start the app again
 if os.path.exists("app.pid"):
-    os.kill(int(open("app.pid").read()), signal.SIGTERM)
-    time.sleep(1)
-    print("App stopped")
+    try:
+        os.kill(int(open("app.pid").read()), signal.SIGTERM)
+        time.sleep(1)
+        print("App stopped")
+    except ProcessLookupError:
+        print("App was not running")
 shutil.copy(path, config.DB)
 print("Database replaced with", path)
 
