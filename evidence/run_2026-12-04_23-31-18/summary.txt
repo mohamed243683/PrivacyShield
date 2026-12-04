@@ -1,0 +1,8 @@
+
+=== Summary
+  Restore (restore.py: check hash, stop app, copy backup, start app, app answers): 0.3 s
+  Whole restore command, including Python start-up: 0.4 s
+  Backup was taken 5 s before the incident; rows written in that gap would be lost.
+  In this run nothing legitimate was written after the backup, so 0 rows were lost.
+  Configured backup interval (worst-case RPO): 15 minutes
+  Checks failed: 0

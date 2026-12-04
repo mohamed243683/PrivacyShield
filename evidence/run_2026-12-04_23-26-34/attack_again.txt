@@ -1,0 +1,2 @@
+Attacking 'ahmed' from 10.0.0.66 with 73 passwords
+  123456 -> BLOCKED. NilePay stopped us.

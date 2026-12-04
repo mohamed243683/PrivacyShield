@@ -1,0 +1,14 @@
+LEAST_PRIVILEGE = True in config.py (the app must have been started with the same value)
+
+1. Security page /admin/alerts
+   staff samir  -> 403 refused
+   admin        -> 200 allowed
+
+2. Staff export of customer data
+   rows returned: 10
+   first row:     ahmed,Ahmed Hassan,hidden,01044234785,31201.03
+
+3. Read-only database connection (the app only uses it for the staff export and admin page when LEAST_PRIVILEGE = True)
+   SELECT ahmed  -> national_id=None, password_hash=None
+   UPDATE balance -> refused: not authorized
+   DELETE transactions -> refused: not authorized

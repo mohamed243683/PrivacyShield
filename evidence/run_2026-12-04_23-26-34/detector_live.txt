@@ -1,0 +1,5 @@
+Watching logs/login.log (rule: 5 fails in 60s)
+[ALERT]  R1 Brute force - IP 10.0.0.66 - 5 fails in 2s - target: ahmed
+   -> blocked IP 10.0.0.66
+[INSIDER] R4 Night export - samir exported 10 customer records at 02:14 - IP 10.10.0.5
+   -> locked 'samir', killed session, password reset required

@@ -1,0 +1,14 @@
+Attacking 'ahmed' from 10.0.0.99 with 73 passwords
+  123456 -> fail
+  password -> fail
+  123456789 -> fail
+  12345678 -> fail
+  12345 -> fail
+  qwerty -> fail
+  1234567 -> fail
+  111111 -> fail
+  123123 -> fail
+  abc123 -> fail
+  password1 -> fail
+  1234 -> fail
+  iloveyou -> fail

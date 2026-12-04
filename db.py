@@ -27,12 +27,40 @@ CUSTOMERS = [
     ("mariam", "Mariam Osama", "mariam06"),
 ]
 
+# pbkdf2 instead of Werkzeug's default scrypt: the Python that ships with macOS
+# (LibreSSL) has no hashlib.scrypt, so the default crashes there.
+def hash_password(password):
+    return generate_password_hash(password, method="pbkdf2:sha256")
+
+
 PLACES = ["Salary", "Vodafone Cash", "Carrefour", "Uber", "Talabat", "Fawry bill", "ATM withdrawal", "Rent"]
 
 
 def connect():
     conn = sqlite3.connect(config.DB)
     conn.row_factory = sqlite3.Row
+    return conn
+
+
+# least privilege: columns a read-only connection is never allowed to see (they come back as NULL)
+HIDDEN_COLUMNS = {("users", "password_hash"), ("users", "national_id")}
+
+
+def read_only_rule(action, table, column, dbname, source):
+    if action == sqlite3.SQLITE_READ:
+        return sqlite3.SQLITE_IGNORE if (table, column) in HIDDEN_COLUMNS else sqlite3.SQLITE_OK
+    if action in (sqlite3.SQLITE_SELECT, sqlite3.SQLITE_FUNCTION):
+        return sqlite3.SQLITE_OK
+    return sqlite3.SQLITE_DENY  # INSERT, UPDATE, DELETE, DROP, ATTACH, PRAGMA ... all refused
+
+
+def connect_read_only():
+    # SQLite has no users or roles, so we do least privilege on the connection instead:
+    # 1) the file is opened read-only, 2) an authorizer refuses anything that isn't a read
+    # and hides the sensitive columns.
+    conn = sqlite3.connect(f"file:{config.DB}?mode=ro", uri=True)
+    conn.row_factory = sqlite3.Row
+    conn.set_authorizer(read_only_rule)
     return conn
 
 
@@ -59,7 +87,7 @@ def setup():
             phone = "010" + str(random.randint(10**7, 10**8 - 1))
             cur = conn.execute("INSERT INTO users (username, password_hash, full_name, national_id, phone, balance)"
                                " VALUES (?, ?, ?, ?, ?, ?)",
-                               (username, generate_password_hash(password), name, national_id, phone, balance))
+                               (username, hash_password(password), name, national_id, phone, balance))
             for i in range(random.randint(5, 10)):
                 place = random.choice(PLACES)
                 amount = round(random.uniform(100, 4000), 2)
@@ -70,6 +98,10 @@ def setup():
         # one bank employee, used for the insider scenario
         conn.execute("INSERT INTO users (username, password_hash, full_name, national_id, phone, balance, role)"
                      " VALUES ('samir', ?, 'Samir Adel (staff)', '29001011234567', '01011112222', 0, 'staff')",
-                     (generate_password_hash("samir_staff1"),))
+                     (hash_password("samir_staff1"),))
+        # the security admin, the only account allowed to open /admin/alerts
+        conn.execute("INSERT INTO users (username, password_hash, full_name, national_id, phone, balance, role)"
+                     " VALUES ('admin', ?, 'Security Admin', '28501011234567', '01033334444', 0, 'admin')",
+                     (hash_password("admin_secure1"),))
         conn.commit()
     conn.close()

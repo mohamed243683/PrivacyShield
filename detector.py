@@ -16,8 +16,11 @@ found = []         # every alert raised in this run
 def save_alert(rule, entry, details):
     found.append(rule)
     conn = db.connect()
-    conn.execute("INSERT INTO alerts (time, type, ip, username, details) VALUES (?, ?, ?, ?, ?)",
-                 (entry["time"], rule, entry["ip"], entry["username"], details))
+    row = (entry["time"], rule, entry["ip"], entry["username"], details)
+    # running the batch detector again on the same log must not save the same alert twice
+    if not conn.execute("SELECT 1 FROM alerts WHERE time = ? AND type = ? AND ip = ? AND username = ? AND details = ?",
+                        row).fetchone():
+        conn.execute("INSERT INTO alerts (time, type, ip, username, details) VALUES (?, ?, ?, ?, ?)", row)
     conn.commit()
     conn.close()
 

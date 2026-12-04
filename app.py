@@ -1,4 +1,6 @@
 import os
+import sys
+import socket
 import json
 import time
 import secrets
@@ -32,6 +34,11 @@ def before():
     g.ip = request.remote_addr
     if config.DEMO_MODE and "X-Forwarded-For" in request.headers:
         g.ip = request.headers["X-Forwarded-For"]  # our scripts fake many IPs from one laptop
+    # mitigation: a blocked IP is refused on every page, so a session it already has is useless too.
+    # (/login does its own check below so the attempt is logged as a login)
+    if request.path != "/login" and g.db.execute("SELECT 1 FROM blocked_ips WHERE ip = ?", (g.ip,)).fetchone():
+        write_log({"event": "blocked_request", "ip": g.ip, "username": "", "path": request.path})
+        return "Your IP has been blocked.", 403
 
 
 @app.teardown_request
@@ -41,8 +48,15 @@ def after(error):
 
 def current_user():
     token = session.get("token")
-    return g.db.execute("SELECT users.* FROM sessions JOIN users ON users.username = sessions.username"
+    user = g.db.execute("SELECT users.* FROM sessions JOIN users ON users.username = sessions.username"
                         " WHERE token = ?", (token,)).fetchone()
+    if user and (user["is_locked"] or user["must_reset"]):
+        # the account was locked after this session started: end the session
+        g.db.execute("DELETE FROM sessions WHERE token = ?", (token,))
+        g.db.commit()
+        session.clear()
+        return None
+    return user
 
 
 @app.route("/")
@@ -84,7 +98,7 @@ def login():
     g.db.commit()
     session["token"] = token
     log_login(username, "success")
-    return redirect("/account")
+    return redirect("/admin/alerts" if user["role"] == "admin" else "/account")
 
 
 @app.route("/account")
@@ -117,7 +131,10 @@ def transfer():
     if not user:
         return redirect("/login")
     to = request.form["to"].strip().lower()
-    amount = float(request.form["amount"])
+    try:
+        amount = float(request.form["amount"])
+    except ValueError:
+        return redirect("/account")
     receiver = g.db.execute("SELECT * FROM users WHERE username = ?", (to,)).fetchone()
     if receiver and 0 < amount <= user["balance"]:
         today = datetime.now().strftime("%Y-%m-%d")
@@ -136,11 +153,19 @@ def staff_export():
     if not user or user["role"] != "staff":
         return "Staff only", 403
     # x_mule is the attacker's account from the brute force demo, not a real customer
-    customers = g.db.execute("SELECT * FROM users WHERE role = 'customer' AND username != 'x_mule'").fetchall()
+    query = "SELECT * FROM users WHERE role = 'customer' AND username != 'x_mule'"
+    if config.LEAST_PRIVILEGE:
+        # least privilege: read-only connection (can't change anything, national IDs come back empty)
+        # and at most STAFF_EXPORT_LIMIT customers per export
+        conn = db.connect_read_only()
+        customers = conn.execute(query + " LIMIT ?", (config.STAFF_EXPORT_LIMIT,)).fetchall()
+        conn.close()
+    else:
+        customers = g.db.execute(query).fetchall()
     write_log({"event": "staff_export", "ip": g.ip, "username": user["username"], "rows": len(customers)})
     csv = "username,name,national_id,phone,balance\n"
     for c in customers:
-        csv += f"{c['username']},{c['full_name']},{c['national_id']},{c['phone']},{c['balance']}\n"
+        csv += f"{c['username']},{c['full_name']},{c['national_id'] or 'hidden'},{c['phone']},{c['balance']}\n"
     return Response(csv, mimetype="text/csv", headers={"Content-Disposition": "attachment; filename=all_customers.csv"})
 
 
@@ -154,14 +179,28 @@ def logout():
 
 @app.route("/admin/alerts")
 def admin():
-    alerts = g.db.execute("SELECT * FROM alerts ORDER BY id DESC").fetchall()
-    blocked = g.db.execute("SELECT * FROM blocked_ips").fetchall()
-    locked = g.db.execute("SELECT * FROM users WHERE is_locked = 1").fetchall()
+    if config.LEAST_PRIVILEGE:
+        user = current_user()
+        if not user:
+            return redirect("/login")
+        if user["role"] != "admin":
+            write_log({"event": "denied", "ip": g.ip, "username": user["username"], "path": request.path})
+            return "Admin only", 403
+    conn = db.connect_read_only() if config.LEAST_PRIVILEGE else g.db  # this page only reads
+    alerts = conn.execute("SELECT * FROM alerts ORDER BY id DESC").fetchall()
+    blocked = conn.execute("SELECT * FROM blocked_ips").fetchall()
+    locked = conn.execute("SELECT * FROM users WHERE is_locked = 1").fetchall()
     return render_template("admin.html", alerts=alerts, blocked=blocked, locked=locked,
                            fail_limit=config.FAIL_LIMIT, window=config.WINDOW)
 
 
 if __name__ == "__main__":
+    # refuse to start if another copy is already running, otherwise we would overwrite app.pid
+    # with our pid and restore.py would then stop the wrong process
+    probe = socket.socket()
+    if probe.connect_ex((config.HOST, config.PORT)) == 0:
+        sys.exit(f"Port {config.PORT} is already in use - is the app already running? Stop it first.")
+    probe.close()
     db.setup()
     os.makedirs("logs", exist_ok=True)
     open("app.pid", "w").write(str(os.getpid()))  # restore.py uses this to stop the app

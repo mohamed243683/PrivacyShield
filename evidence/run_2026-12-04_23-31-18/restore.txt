@@ -1,0 +1,5 @@
+1. nilepay_2026-12-04_23-32-15.db
+Which backup? (Enter = latest) Hash OK
+App stopped
+Database replaced with backups/nilepay_2026-12-04_23-32-15.db
+App is answering again. Restore took 0.3 seconds
