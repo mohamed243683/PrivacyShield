@@ -14,7 +14,8 @@ recent_fails = {}  # ip -> times of failed logins (for the app lockout)
 
 
 def write_log(data):
-    data["time"] = datetime.now().isoformat(timespec="seconds")
+    # X-Fake-Time lets insider.py pretend it's 2am (same idea as faking IPs)
+    data["time"] = request.headers.get("X-Fake-Time", datetime.now().isoformat(timespec="seconds"))
     with open(config.LOG, "a") as f:
         f.write(json.dumps(data) + "\n")
 
@@ -125,6 +126,19 @@ def transfer():
         g.db.commit()
         write_log({"event": "transfer", "ip": g.ip, "username": user["username"], "to": to, "amount": amount})
     return redirect("/account")
+
+
+@app.route("/staff/export")
+def staff_export():
+    user = current_user()
+    if not user or user["role"] != "staff":
+        return "Staff only", 403
+    customers = g.db.execute("SELECT * FROM users WHERE role = 'customer'").fetchall()
+    write_log({"event": "staff_export", "ip": g.ip, "username": user["username"], "rows": len(customers)})
+    csv = "username,name,national_id,phone,balance\n"
+    for c in customers:
+        csv += f"{c['username']},{c['full_name']},{c['national_id']},{c['phone']},{c['balance']}\n"
+    return Response(csv, mimetype="text/csv", headers={"Content-Disposition": "attachment; filename=all_customers.csv"})
 
 
 @app.route("/logout")

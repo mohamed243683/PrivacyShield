@@ -23,6 +23,8 @@ Tools: Python 3, Flask, SQLite, VS Code, Git/GitHub.
 | `python detector.py --live` | Watches the log in real time |
 | `python backup.py` | Makes a backup (`--loop` for every 15 min) |
 | `python restore.py` | Restores a backup and shows how long it took |
+| `python insider.py` | Staff member exports all customers at 2am |
+| `python measure.py` | Measures fails per IP in 60s from the log |
 | `python admin.py status` | Shows alerts, blocked IPs, locked accounts |
 
 ## Log
@@ -33,6 +35,7 @@ Tools: Python 3, Flask, SQLite, VS Code, Git/GitHub.
 | | Person 2 | Normal traffic script, attack script and wordlist |
 | | Person 3 | Detector rules R1-R3, threshold, auto blocking |
 | | Person 4 | Backup, restore, app lockout, runbook |
+| | Person 2, 3 | Insider scenario (R4) and threshold measurement |
 | | Everyone | Tested the full demo end to end |
 
 ## Problems we hit

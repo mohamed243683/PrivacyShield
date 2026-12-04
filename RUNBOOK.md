@@ -1,6 +1,6 @@
 # NilePay Incident Runbook - Brute Force Breach
 
-Use this when `detector.py` raises R1, R2 or R3.
+Use this when `detector.py` raises R1, R2, R3 or R4.
 
 **Targets:** RTO 30 minutes, RPO 15 minutes (`backup.py --loop` runs every 15 min). Our restore with `restore.py` took about 2 seconds, so most of the 30 minutes is for checking and talking to people.
 
@@ -16,18 +16,21 @@ Use this when `detector.py` raises R1, R2 or R3.
 ## 1. Detection
 - `detector.py --live` watches `logs/login.log`. Alerts also show on `/admin/alerts`.
 - R1 (Medium): the technical responder checks it within 15 minutes.
-- R2 or R3 (Critical): tell the incident lead straight away. The recorder starts the timeline.
+- R2, R3 or R4 (Critical): tell the incident lead straight away. The recorder starts the timeline.
+- R4 means a staff account (insider) exported customer data at night. Management and HR are told as well.
 
 ## 2. Containment (first 15 minutes)
 - Run `python admin.py status` and check the attacker IP is blocked and the account is locked. The detector does this automatically.
 - If not, block or lock it manually.
 - The attacker's session is deleted when the account is locked.
 - If the attack continues from new IPs, set `APP_LOCKOUT = True` in `config.py` and restart the app.
+- For R4: the staff account is locked by the detector. Keep it locked until management has spoken to the employee.
 
 ## 3. Investigation
 - Run `python detector.py` on the log to get all the alerts.
 - From `logs/login.log`, find which accounts the IP attacked, when it got in, and every `view_account`, `export_statement` and `transfer` it did.
 - Write down what data was exposed (name, phone, national ID, balance, transactions) and what was changed (money moved).
+- For R4: find the `staff_export` line in the log to see who exported, at what time and how many customer records.
 
 ## 4. Recovery
 - Run `python restore.py` and pick the last backup from before the first R1 alert. The script checks the SHA-256 hash first, and blocked IPs and locked accounts stay as they are.

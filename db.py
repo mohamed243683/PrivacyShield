@@ -41,7 +41,7 @@ def setup():
     conn.executescript("""
     CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY, username TEXT UNIQUE, password_hash TEXT,
         full_name TEXT, national_id TEXT, phone TEXT, balance REAL,
-        is_locked INTEGER DEFAULT 0, must_reset INTEGER DEFAULT 0);
+        is_locked INTEGER DEFAULT 0, must_reset INTEGER DEFAULT 0, role TEXT DEFAULT 'customer');
     CREATE TABLE IF NOT EXISTS transactions (id INTEGER PRIMARY KEY, user_id INTEGER, amount REAL,
         date TEXT, description TEXT);
     CREATE TABLE IF NOT EXISTS blocked_ips (ip TEXT PRIMARY KEY, blocked_at TEXT, reason TEXT);
@@ -67,5 +67,9 @@ def setup():
                     amount = -amount
                 conn.execute("INSERT INTO transactions (user_id, amount, date, description) VALUES (?, ?, ?, ?)",
                              (cur.lastrowid, amount, f"2026-11-{random.randint(1, 28):02d}", place))
+        # one bank employee, used for the insider scenario
+        conn.execute("INSERT INTO users (username, password_hash, full_name, national_id, phone, balance, role)"
+                     " VALUES ('samir', ?, 'Samir Adel (staff)', '29001011234567', '01011112222', 0, 'staff')",
+                     (generate_password_hash("samir_staff1"),))
         conn.commit()
     conn.close()

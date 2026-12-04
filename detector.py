@@ -74,6 +74,15 @@ def check(entry):
         print(f"[BREACH] R3 Data viewed - {details} - IP {ip}")
         save_alert("R3", entry, details)
 
+    # R4: insider - a staff account exports all customers outside work hours
+    elif event == "staff_export":
+        hour = datetime.fromisoformat(entry["time"]).hour
+        if hour < config.WORK_START or hour >= config.WORK_END:
+            details = f"{user} exported {entry['rows']} customer records at {entry['time'][11:16]}"
+            print(f"[INSIDER] R4 Night export - {details} - IP {ip}")
+            save_alert("R4", entry, details)
+            lock_account(user)
+
 
 if __name__ == "__main__":
     if "--live" in sys.argv:

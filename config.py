@@ -14,5 +14,9 @@ WINDOW = 60
 # hardening: if True, the app itself refuses an IP after 5 fails (works even if detector.py is off)
 APP_LOCKOUT = False
 
+# insider rule: staff exporting customer data outside work hours
+WORK_START = 8
+WORK_END = 18
+
 BACKUP_EVERY = 15  # minutes
 KEEP_BACKUPS = 5
