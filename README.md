@@ -27,7 +27,7 @@ Open http://127.0.0.1:5000. The security page is at http://127.0.0.1:5000/admin/
 | `backup.py`, `restore.py` | Backup with SHA-256 hash, timed restore | Person 4 |
 | `admin.py` | Reset, status, show balance, new password, unblock | Person 4 |
 | `RUNBOOK.md` | What the team does when a breach happens | Person 4 |
-| `BUILD_LOG.md`, `CONTRIBUTION.md` | Build log and contribution statement for the report appendix | Everyone |
+| `BUILD_LOG.md` | Build log for the report appendix | Everyone |
 
 Replace "Person 1-4" with your names.
 
