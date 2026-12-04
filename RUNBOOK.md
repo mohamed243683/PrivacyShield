@@ -23,7 +23,7 @@ Use this when `detector.py` raises R1, R2, R3 or R4.
 - Run `python admin.py status` and check the attacker IP is blocked and the account is locked. The detector does this automatically.
 - If not, block or lock it manually.
 - The attacker's session is deleted when the account is locked.
-- If the attack continues from new IPs, set `APP_LOCKOUT = True` in `config.py` and restart the app.
+- If the detector is down or falls behind, set `APP_LOCKOUT = True` in `config.py` and restart the app, so the app blocks fast attacks by itself.
 - For R4: the staff account is locked by the detector. Keep it locked until management has spoken to the employee.
 
 ## 3. Investigation
