@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}NilePay{% endblock %}</title>
+{% block head %}{% endblock %}
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "Segoe UI", Roboto, sans-serif; background: #f3f5f8; color: #1d2733; }
+  header { background: #0b3d5c; color: #fff; padding: 14px 28px; display: flex; align-items: center; justify-content: space-between; }
+  header .logo { font-weight: 700; font-size: 20px; letter-spacing: .5px; }
+  header .logo span { color: #f2b544; }
+  header a { color: #cfe3f0; text-decoration: none; font-size: 14px; }
+  main { max-width: 960px; margin: 32px auto; padding: 0 20px; }
+  .card { background: #fff; border-radius: 10px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,.08); margin-bottom: 20px; }
+  .narrow { max-width: 380px; margin: 60px auto; }
+  label { display: block; font-size: 13px; margin: 12px 0 4px; color: #4a5866; }
+  input { width: 100%; padding: 10px; border: 1px solid #ccd5de; border-radius: 6px; font-size: 15px; }
+  button { margin-top: 16px; background: #0b3d5c; color: #fff; border: 0; padding: 10px 16px; border-radius: 6px; font-size: 15px; cursor: pointer; }
+  .error { background: #fde8e8; color: #9b1c1c; padding: 10px; border-radius: 6px; margin-top: 12px; font-size: 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #eef1f4; }
+  th { color: #6b7886; font-weight: 600; font-size: 12px; text-transform: uppercase; }
+  .neg { color: #b42318; } .pos { color: #067647; }
+  .muted { color: #6b7886; font-size: 13px; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; }
+  .sev-R1 { background: #fef0c7; color: #93370d; }
+  .sev-R2, .sev-R3 { background: #fee4e2; color: #912018; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+  .big { font-size: 28px; font-weight: 700; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Nile<span>Pay</span></div>
+  <div>{% block nav %}{% endblock %}</div>
+</header>
+<main>{% block content %}{% endblock %}</main>
+</body>
+</html>

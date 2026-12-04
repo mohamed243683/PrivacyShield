@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}NilePay - Security alerts{% endblock %}
+{% block head %}<meta http-equiv="refresh" content="3">{% endblock %}
+{% block nav %}<span style="color:#cfe3f0">Security console · refreshes every 3s</span>{% endblock %}
+{% block content %}
+<div class="grid">
+  <div class="card"><div class="muted">Alerts</div><div class="big">{{ alerts|length }}</div></div>
+  <div class="card"><div class="muted">Blocked IPs</div><div class="big">{{ blocked|length }}</div></div>
+  <div class="card"><div class="muted">Locked accounts</div><div class="big">{{ locked|length }}</div></div>
+  <div class="card"><div class="muted">Threshold</div><div style="font-size:18px;font-weight:600">{{ fail_limit }} fails / {{ window }}s</div></div>
+</div>
+
+<div class="card">
+  <h3 style="margin-top:0">Alerts</h3>
+  <table>
+    <tr><th>Rule</th><th>IP</th><th>Account</th><th>Details</th></tr>
+    {% for a in alerts %}
+    <tr>
+      <td><span class="badge sev-{{ a.type }}">{{ a.type }}</span></td>
+      <td>{{ a.ip }}</td><td>{{ a.username }}</td><td>{{ a.details }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="4" class="muted">All quiet.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h3 style="margin-top:0">Blocked IPs</h3>
+    <table>
+      {% for b in blocked %}<tr><td>{{ b.ip }}</td><td class="muted">{{ b.reason }}</td></tr>
+      {% else %}<tr><td class="muted">None</td></tr>{% endfor %}
+    </table>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">Locked accounts</h3>
+    <table>
+      {% for u in locked %}<tr><td>{{ u.username }}</td><td class="muted">{{ u.full_name }}{% if u.must_reset %} · password reset required{% endif %}</td></tr>
+      {% else %}<tr><td class="muted">None</td></tr>{% endfor %}
+    </table>
+  </div>
+</div>
+{% endblock %}
