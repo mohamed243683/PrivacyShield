@@ -71,7 +71,7 @@ Everything runs on one laptop, so our scripts fake two things with HTTP headers:
 - `X-Forwarded-For` gives each simulated customer or attacker its own IP.
 - `X-Fake-Time` lets `insider.py` pretend it's 2am, so the insider demo doesn't have to wait until night.
 
-Both only work while `DEMO_MODE = True` in `config.py`. This is a lab convenience. A real deployment would set it to `False`, take the IP from the bank's own proxy and the time from the server clock, and never trust the client for either.
+Both only work while `DEMO_MODE = True` in `config.py`. In a real deployment we'd turn that off and take the IP and the time from our own server instead of from the request.
 
 ## Our results
 
