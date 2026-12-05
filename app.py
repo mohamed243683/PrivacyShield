@@ -112,6 +112,29 @@ def account():
     return render_template("account.html", user=user, txs=txs, masked_id=masked_id)
 
 
+@app.route("/account/logins")
+def login_history():
+    # self-service transparency: a customer can see their own recent sign-in activity and spot
+    # a login they don't recognise. We read it from the log and show only this user's lines.
+    user = current_user()
+    if not user:
+        return redirect("/login")
+    history = []
+    if os.path.exists(config.LOG):
+        with open(config.LOG, encoding="utf-8") as f:
+            for line in f:
+                try:
+                    e = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                if e.get("event") == "login" and e.get("username") == user["username"]:
+                    history.append({"time": e.get("time", ""), "ip": e.get("ip", ""),
+                                    "result": e.get("result", ""),
+                                    "device": (e.get("user_agent") or "")[:60]})
+    history.reverse()  # newest first
+    return render_template("logins.html", user=user, history=history[:25])
+
+
 @app.route("/account/export")
 def export():
     user = current_user()

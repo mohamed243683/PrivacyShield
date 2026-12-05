@@ -32,3 +32,19 @@ WORK_END = 18
 
 BACKUP_EVERY = 15  # minutes
 KEEP_BACKUPS = 5
+
+# --- added features ---
+
+# log retention (storage limitation): the login log is personal data, so we don't keep it
+# forever. retention.py removes log lines older than this many days. Detection only needs the
+# last WINDOW seconds, so retention never weakens it. Set small (e.g. 0.001) to demo the cutoff.
+LOG_RETENTION_DAYS = 90
+
+# R5 slow / low-and-slow brute force: a per-account fail count over a long window, to catch an
+# attacker who stays under the 5-in-60s rule (R1). SLOW_LIMIT fails against one account within
+# SLOW_WINDOW seconds raises R5, however slowly they are spread out.
+SLOW_LIMIT = 20
+SLOW_WINDOW = 2 * 60 * 60  # 2 hours
+
+# breach notice: who signs/sends the regulator notification (used by breach_notice.py)
+BREACH_CONTACT = "privacy@nilepay.example - NilePay Data Protection Officer"

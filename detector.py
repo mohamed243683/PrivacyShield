@@ -1,15 +1,19 @@
+import os
 import sys
 import json
 import time
 from datetime import datetime
 import config
 import db
+import audit
 
 recent_fails = {}  # ip -> times of failed logins inside the window
 total_fails = {}   # ip -> all failed logins
 r1_ips = set()     # ips that triggered R1
 breached = set()   # ips that logged in after R1
 reported = set()   # (ip, event) already reported for R3
+account_fails = {} # username -> [(time, ip)] of failed logins inside the slow window (for R5)
+r5_accounts = set()  # accounts that already triggered R5
 found = []         # every alert raised in this run
 
 
@@ -21,15 +25,19 @@ def save_alert(rule, entry, details):
     if not conn.execute("SELECT 1 FROM alerts WHERE time = ? AND type = ? AND ip = ? AND username = ? AND details = ?",
                         row).fetchone():
         conn.execute("INSERT INTO alerts (time, type, ip, username, details) VALUES (?, ?, ?, ?, ?)", row)
+        audit.record("alert", "detector", f"{rule} - IP {entry['ip']} - {entry['username']}")
     conn.commit()
     conn.close()
 
 
 def block_ip(ip, reason):
     conn = db.connect()
-    conn.execute("INSERT OR IGNORE INTO blocked_ips VALUES (?, ?, ?)", (ip, datetime.now().isoformat(timespec="seconds"), reason))
+    new = conn.execute("INSERT OR IGNORE INTO blocked_ips VALUES (?, ?, ?)",
+                       (ip, datetime.now().isoformat(timespec="seconds"), reason)).rowcount
     conn.commit()
     conn.close()
+    if new:  # an IP that was already blocked is not a new action, so it is not audited twice
+        audit.record("block_ip", "detector", f"{ip} - {reason}")
     print(f"   -> blocked IP {ip}")
 
 
@@ -39,6 +47,7 @@ def lock_account(username):
     conn.execute("DELETE FROM sessions WHERE username = ?", (username,))
     conn.commit()
     conn.close()
+    audit.record("lock_account", "detector", username)
     print(f"   -> locked '{username}', killed session, password reset required")
 
 
@@ -61,6 +70,26 @@ def check(entry):
             print(f"[ALERT]  R1 Brute force - IP {ip} - {details}")
             save_alert("R1", entry, details)
             block_ip(ip, "R1 brute force")
+
+        # R5: slow / low-and-slow brute force. R1 counts fails per IP in 60s, so an attacker
+        # trying a few passwords a minute (optionally from several IPs) stays under it. R5
+        # counts fails per ACCOUNT over a long window instead, catching what R1 misses.
+        # Fails from an IP that R1 already caught are left out: that attack is handled, and
+        # counting it would make every fast brute force raise R5 as well.
+        if ip in r1_ips:
+            return
+        account_fails[user] = [(t, i) for (t, i) in account_fails.get(user, [])
+                               if t > now - config.SLOW_WINDOW] + [(now, ip)]
+        if len(account_fails[user]) >= config.SLOW_LIMIT and user not in r5_accounts:
+            r5_accounts.add(user)
+            ips = sorted({i for _, i in account_fails[user]})
+            minutes = max(1, int(now - account_fails[user][0][0]) // 60)
+            details = (f"{len(account_fails[user])} fails against '{user}' over ~{minutes} min "
+                       f"from {len(ips)} IP(s) - under the per-minute rule")
+            print(f"[ALERT]  R5 Slow brute force - account {user} - {details}")
+            save_alert("R5", entry, details)
+            for slow_ip in ips:
+                block_ip(slow_ip, "R5 slow brute force")
 
     # R2: the same IP then logs in successfully = breach
     elif event == "login" and result == "success" and ip in r1_ips and ip not in breached:
@@ -90,18 +119,54 @@ def check(entry):
             lock_account(user)
 
 
+def _time_of(line):
+    try:
+        return json.loads(line).get("time", "")
+    except (json.JSONDecodeError, AttributeError):
+        return ""
+
+
+def follow(path):
+    """Yield new log entries as they are written (live mode). retention.py and admin.py erase
+    rewrite the log in place, which makes the file shorter; without handling that, the reader
+    would sit past the new end of file and miss every line until the file grew back."""
+    f = open(path, encoding="utf-8")
+    existing = [l for l in f.readlines() if l.endswith("\n")]  # already there: not checked again
+    f.seek(sum(len(l.encode("utf-8")) for l in existing))
+    last = existing[-1] if existing else None  # last line we have seen
+    while True:
+        line = f.readline()
+        if line.endswith("\n"):
+            last = line
+            yield json.loads(line)
+            continue
+        if line:                       # half-written line: wait for the rest
+            f.seek(f.tell() - len(line.encode("utf-8")))
+        if os.path.getsize(path) < f.tell():
+            # the file was rewritten: carry on after the last line we saw. If that line is gone
+            # (pruned or pseudonymised), only take lines that are newer than it.
+            f.seek(0)
+            lines = f.readlines()
+            start = len(lines)
+            if last in lines:
+                start = len(lines) - lines[::-1].index(last)
+            elif last is not None:
+                t = _time_of(last)
+                start = next((i for i, l in enumerate(lines) if _time_of(l) > t), len(lines))
+            for l in lines[start:]:
+                if l.endswith("\n"):
+                    last = l
+                    yield json.loads(l)
+            continue
+        time.sleep(0.2)
+
+
 if __name__ == "__main__":
     if "--live" in sys.argv:
         # live mode: keep reading new lines as they are written
         print(f"Watching {config.LOG} (rule: {config.FAIL_LIMIT} fails in {config.WINDOW}s)")
-        f = open(config.LOG)
-        f.seek(0, 2)
-        while True:
-            line = f.readline()
-            if line:
-                check(json.loads(line))
-            else:
-                time.sleep(0.2)
+        for entry in follow(config.LOG):
+            check(entry)
     else:
         # batch mode: check the whole log once
         for line in open(config.LOG):

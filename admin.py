@@ -2,6 +2,7 @@ import os
 import sys
 import config
 import db
+import audit
 
 # python admin.py reset                       new database + empty log (before a demo)
 # python admin.py status                      alerts, blocked IPs, locked accounts
@@ -10,18 +11,19 @@ import db
 # python admin.py unblock 10.0.0.66
 # python admin.py block 10.0.0.66             block an IP by hand (if the detector didn't)
 # python admin.py lock ahmed                  lock an account by hand and end its sessions
+# python admin.py erase ahmed                 right to erasure: delete a customer's data
 
 cmd = sys.argv[1]
 conn = db.connect() if cmd != "reset" else None
 
 if cmd == "reset":
-    for f in [config.DB, config.LOG]:
+    for f in [config.DB, config.LOG, audit._path(), audit._head_path()]:
         if os.path.exists(f):
             os.remove(f)
     db.setup()
     os.makedirs("logs", exist_ok=True)
     open(config.LOG, "w").close()
-    print("Fresh database with 20 customers, log cleared")
+    print("Fresh database with 20 customers, log and audit trail cleared")
 
 elif cmd == "status":
     print("Alerts:")
@@ -57,3 +59,22 @@ elif cmd == "lock":
     conn.execute("DELETE FROM sessions WHERE username = ?", (sys.argv[2],))
     conn.commit()
     print("Locked", sys.argv[2], "and ended its sessions")
+
+elif cmd == "erase":
+    username = sys.argv[2]
+    try:
+        tx = db.erase_customer(username)   # raises if the account is staff/admin or missing
+    except ValueError as e:
+        print(e)
+        sys.exit(1)
+    changed, _ = db.pseudonymise_in_log(username)
+    alerts = db.pseudonymise_alerts(username)
+    pseudo = db.pseudonym(username)
+    # the audit entry holds only the pseudonym: writing "ahmed -> erased-..." would keep the
+    # very link between the person and the pseudonym that erasure is meant to remove
+    audit.record("erase_customer", "admin", pseudo)
+    print(f"Erased customer '{username}': account deleted, {tx} transaction(s) removed, sessions ended.")
+    print(f"Pseudonymised {changed} log line(s) and {alerts} alert(s) to '{pseudo}' - "
+          "kept for security stats, no longer personal data.")
+    print(f"Note: backups in {config.BACKUP_DIR}/ still hold this customer until they rotate out "
+          f"(the newest {config.KEEP_BACKUPS} are kept).")
