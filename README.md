@@ -43,7 +43,7 @@ python app.py                # http://127.0.0.1:5050
 ### Automated tests
 
 ```
-python -m unittest -v        # 52 tests (27 original + 25 for the added features in FEATURES.md), on a temporary database
+python -m unittest -v        # 54 tests (27 original + 27 for the added features in FEATURES.md), on a temporary database
 ```
 
 They cover login and password hashing, blocking and locking (including sessions that already exist), `APP_LOCKOUT`, least privilege (admin vs staff vs customer, export cap, read-only connection), transfers and bad input, and rules R1, R2 and R4.
@@ -181,7 +181,7 @@ Nothing else depends on DEMO_MODE.
 
 | What | Result |
 |---|---|
-| Automated tests | 52/52 passed (`python -m unittest -v`) |
+| Automated tests | 54/54 passed (`python -m unittest -v`) |
 | End-to-end demo | 2 runs, 24/24 checks passed each time (`evidence/run_*`) |
 | Brute force, detector off | Gets in on try 71, after 70 fails, in about 21 s. The detector then raises R2 and R3, blocks the IP and locks ahmed |
 | Brute force, live detector | R1 after 5 fails, blocked on attempt 7, never gets in |

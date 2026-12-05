@@ -213,6 +213,8 @@ def admin():
     alerts = conn.execute("SELECT * FROM alerts ORDER BY id DESC").fetchall()
     blocked = conn.execute("SELECT * FROM blocked_ips").fetchall()
     locked = conn.execute("SELECT * FROM users WHERE is_locked = 1").fetchall()
+    if conn is not g.db:
+        conn.close()  # the read-only connection is ours to close (Windows keeps open files locked)
     return render_template("admin.html", alerts=alerts, blocked=blocked, locked=locked,
                            fail_limit=config.FAIL_LIMIT, window=config.WINDOW)
 

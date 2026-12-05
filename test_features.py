@@ -4,12 +4,11 @@ own temporary database and log.
 
   python -m unittest test_features -v
 """
+import gc
 import json
 import os
 import shutil
 import tempfile
-import threading
-import time
 import unittest
 from datetime import datetime, timedelta
 
@@ -43,7 +42,14 @@ class Base(unittest.TestCase):
         detector.found.clear()
 
     def tearDown(self):
+        gc.collect()  # make sure no database connection is still open: Windows can't delete open files
         self.tmp.cleanup()
+
+    def query(self, sql):
+        conn = db.connect()
+        rows = conn.execute(sql).fetchall()
+        conn.close()
+        return rows
 
     def write_log(self, entries):
         with open(config.LOG, "w", encoding="utf-8") as f:
@@ -51,7 +57,7 @@ class Base(unittest.TestCase):
                 f.write(json.dumps(e) + "\n")
 
     def alerts(self):
-        return [r["type"] for r in db.connect().execute("SELECT type FROM alerts")]
+        return [r["type"] for r in self.query("SELECT type FROM alerts ORDER BY id")]
 
 
 class Retention(Base):
@@ -74,7 +80,7 @@ class Retention(Base):
 class Erasure(Base):
     def test_erase_removes_customer_and_transactions(self):
         db.erase_customer("ahmed")
-        self.assertIsNone(db.connect().execute("SELECT 1 FROM users WHERE username='ahmed'").fetchone())
+        self.assertEqual(self.query("SELECT 1 FROM users WHERE username='ahmed'"), [])
 
     def test_erase_refuses_staff(self):
         with self.assertRaises(ValueError):
@@ -197,14 +203,14 @@ class FixChecks(Base):
         self.assertEqual(db.pseudonymise_alerts("ahmed"), 1)
         with open(config.LOG) as f:
             self.assertNotIn("ahmed", f.read())
-        row = db.connect().execute("SELECT username, details FROM alerts").fetchone()
+        row = self.query("SELECT username, details FROM alerts")[0]
         self.assertNotIn("ahmed", row["username"] + row["details"])
 
     def test_alert_pseudonymising_matches_whole_names_only(self):
         detector.save_alert("R2", {"time": "2026-12-05T10:00:00", "ip": "1.2.3.4", "username": "salma"},
                             "Success after 9 fails - account: salma")
         db.pseudonymise_alerts("ali")         # 'ali' is inside 'salma' but is a different customer
-        self.assertEqual(db.connect().execute("SELECT username FROM alerts").fetchone()[0], "salma")
+        self.assertEqual(self.query("SELECT username FROM alerts")[0][0], "salma")
 
     def test_fast_attack_raises_r1_not_r5(self):
         base = datetime(2026, 12, 5, 9, 0, 0)
@@ -230,24 +236,51 @@ class FixChecks(Base):
         with open(config.LOG) as f:
             self.assertEqual([json.loads(l)["username"] for l in f], ["a", "late"])
 
+    def follow_with(self, action, newline="\n"):
+        """Run the live reader on the log; once it is waiting, do action(), then let it read
+        for a short while and return the usernames it reported."""
+        calls = {"n": 0}
+
+        def idle():
+            calls["n"] += 1
+            if calls["n"] == 1:
+                action()
+            return calls["n"] < 5             # stop after a few idle checks
+
+        return [e["username"] for e in detector.follow(config.LOG, idle=idle, pause=0)]
+
+    def append(self, username, newline="\n"):
+        with open(config.LOG, "ab") as f:
+            f.write((json.dumps({"event": "login", "ip": "2.2.2.2", "username": username, "result": "fail",
+                                 "time": datetime.now().isoformat(timespec="seconds")}) + newline).encode())
+
     def test_live_detector_keeps_reading_after_log_rewrite(self):
-        now = datetime.now()
-        old = (now - timedelta(days=200)).isoformat(timespec="seconds")
+        old = (datetime.now() - timedelta(days=200)).isoformat(timespec="seconds")
         self.write_log([{"event": "login", "ip": "1.1.1.1", "username": "x", "result": "fail", "time": old}] * 50)
-        seen = []
-        gen = detector.follow(config.LOG)
-        t = threading.Thread(target=lambda: [seen.append(e) for e in gen], daemon=True)
-        t.start()
-        time.sleep(0.3)
-        retention.prune(days=90)              # file shrinks under the live reader
-        with open(config.LOG, "a") as f:
-            f.write(json.dumps({"event": "login", "ip": "2.2.2.2", "username": "y", "result": "fail",
-                                "time": now.isoformat(timespec="seconds")}) + "\n")
-        for _ in range(30):
-            if seen:
-                break
-            time.sleep(0.1)
-        self.assertEqual([e["username"] for e in seen], ["y"])
+
+        def prune_then_new_line():
+            retention.prune(days=90)          # file shrinks under the live reader
+            self.append("y")
+
+        self.assertEqual(self.follow_with(prune_then_new_line), ["y"])
+
+    def test_live_detector_with_windows_line_endings(self):
+        # on Windows the app writes lines ending in \\r\\n
+        with open(config.LOG, "wb") as f:
+            f.write((json.dumps({"event": "login", "username": "old", "time": "2026-12-05T10:00:00"}) + "\r\n").encode())
+        self.assertEqual(self.follow_with(lambda: [self.append("a", "\r\n"), self.append("b", "\r\n")]),
+                         ["a", "b"])
+
+    def test_live_detector_after_erase_rewrites_windows_log(self):
+        with open(config.LOG, "wb") as f:
+            for u in ("ahmed", "mona", "karim"):
+                f.write((json.dumps({"event": "login", "username": u, "time": "2026-12-05T10:00:00"}) + "\r\n").encode())
+
+        def erase_then_new_line():
+            db.pseudonymise_in_log("ahmed")   # rewrites the file with \\n endings, so it gets shorter
+            self.append("new", "\r\n")
+
+        self.assertEqual(self.follow_with(erase_then_new_line), ["new"])
 
     def test_retention_keeps_timezone_aware_times(self):
         self.write_log([{"event": "login", "username": "a", "time": "2026-12-05T10:00:00+02:00"}])

@@ -1,7 +1,7 @@
 # Added features (phase 2)
 
 Six features added to PrivacyShield, agreed between both teams. Each maps to a data-privacy
-principle from the module. The 27 original tests plus 25 new ones in `test_features.py`
+principle from the module. The 27 original tests plus 27 new ones in `test_features.py`
 (`python -m unittest`). New config values are in `config.py` under "added features".
 
 ## 1. Log retention — `retention.py`
@@ -84,7 +84,12 @@ erasure entry itself records only the pseudonym, never the name.
 - **R5:** every fast brute force (R1) also raised R5, because the same fails counted for both.
 - **Log rewrites:** `retention.py` and `erase` rewrite `login.log` in place. Lines the app wrote
   during the rewrite were lost, and `detector.py --live` stopped seeing new lines after the file
-  shrank. Both fixed (`db.rewrite_log`, `detector.follow`).
+  shrank. Both fixed (`db.rewrite_log`, `detector.follow`). The live reader works on raw bytes so
+  it also handles Windows line endings (`\r\n`).
+- **Tests on Windows:** some feature tests left the database open, so Windows could not delete the
+  temporary files afterwards. They now close every connection. The same problem was in the
+  original `/admin/alerts` page, which opened a read-only connection and never closed it; fixed
+  in `app.py`.
 - **Retention:** a time with a timezone (`+02:00`) crashed it; such lines are now kept.
 - **Detector:** re-blocking an already blocked IP wrote a duplicate audit entry.
 - **Breach notice:** the 72-hour deadline was counted from the earliest log time, which can be
@@ -101,4 +106,4 @@ erasure entry itself records only the pseudonym, never the name.
   audit hook, reset clears audit log and head), `detector.py` (R5, audit hooks, live reader that
   survives log rewrites), `templates/account.html` (link).
 
-Tests: 27 original + 25 new in `test_features.py` (52 total).
+Tests: 27 original + 27 new in `test_features.py` (54 total).

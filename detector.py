@@ -122,43 +122,47 @@ def check(entry):
 def _time_of(line):
     try:
         return json.loads(line).get("time", "")
-    except (json.JSONDecodeError, AttributeError):
+    except (json.JSONDecodeError, AttributeError, UnicodeDecodeError):
         return ""
 
 
-def follow(path):
+def follow(path, idle=None, pause=0.2):
     """Yield new log entries as they are written (live mode). retention.py and admin.py erase
-    rewrite the log in place, which makes the file shorter; without handling that, the reader
-    would sit past the new end of file and miss every line until the file grew back."""
-    f = open(path, encoding="utf-8")
-    existing = [l for l in f.readlines() if l.endswith("\n")]  # already there: not checked again
-    f.seek(sum(len(l.encode("utf-8")) for l in existing))
-    last = existing[-1] if existing else None  # last line we have seen
-    while True:
-        line = f.readline()
-        if line.endswith("\n"):
-            last = line
-            yield json.loads(line)
-            continue
-        if line:                       # half-written line: wait for the rest
-            f.seek(f.tell() - len(line.encode("utf-8")))
-        if os.path.getsize(path) < f.tell():
-            # the file was rewritten: carry on after the last line we saw. If that line is gone
-            # (pruned or pseudonymised), only take lines that are newer than it.
-            f.seek(0)
-            lines = f.readlines()
-            start = len(lines)
-            if last in lines:
-                start = len(lines) - lines[::-1].index(last)
-            elif last is not None:
-                t = _time_of(last)
-                start = next((i for i, l in enumerate(lines) if _time_of(l) > t), len(lines))
-            for l in lines[start:]:
-                if l.endswith("\n"):
-                    last = l
-                    yield json.loads(l)
-            continue
-        time.sleep(0.2)
+    rewrite the log in place, so the reader checks that the last line it read is still where it
+    left it; if not, the file was rewritten and it finds its place again. The file is read as
+    bytes so positions stay right on Windows, where lines end in \\r\\n.
+    idle: optional function called whenever there is nothing new; returning False stops (tests)."""
+    with open(path, "rb") as f:
+        lines = [l for l in f.readlines() if l.endswith(b"\n")]  # already there: not checked again
+        pos = sum(len(l) for l in lines)
+        last = lines[-1] if lines else None  # last line we have seen
+        while True:
+            if last is not None:
+                f.seek(pos - len(last))
+                if f.read(len(last)) != last:
+                    # rewritten: carry on after the last line we saw. If that line is gone
+                    # (pruned or pseudonymised), only take lines that are newer than it.
+                    f.seek(0)
+                    lines = [l for l in f.readlines() if l.endswith(b"\n")]
+                    key = [l.strip() for l in lines]  # a rewrite may change \\r\\n to \\n
+                    if last.strip() in key:
+                        start = len(key) - key[::-1].index(last.strip())
+                    else:
+                        t = _time_of(last)
+                        start = next((i for i, l in enumerate(lines) if _time_of(l) > t), len(lines))
+                    pos = sum(len(l) for l in lines[:start])
+                    last = lines[start - 1] if start else None
+            f.seek(pos)
+            line = f.readline()
+            if line.endswith(b"\n"):      # a half-written line is left until it is complete
+                pos += len(line)
+                last = line
+                if line.strip():
+                    yield json.loads(line)
+                continue
+            if idle is not None and idle() is False:
+                return
+            time.sleep(pause)
 
 
 if __name__ == "__main__":
