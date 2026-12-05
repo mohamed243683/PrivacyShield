@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}NilePay - Login history{% endblock %}
+{% block nav %}<a href="/account">Back to account</a> &nbsp;·&nbsp; <a href="/logout">Log out</a>{% endblock %}
+{% block content %}
+<div class="card">
+  <h3 style="margin-top:0">Your recent sign-ins</h3>
+  <p class="muted">If you see a sign-in you don't recognise, change your password and contact NilePay.</p>
+  <table>
+    <tr><th>Time</th><th>IP address</th><th>Result</th><th>Device</th></tr>
+    {% for h in history %}
+    <tr>
+      <td>{{ h.time }}</td>
+      <td>{{ h.ip }}</td>
+      <td class="{{ 'neg' if h.result != 'success' else 'pos' }}">{{ h.result }}</td>
+      <td class="muted">{{ h.device }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="4" class="muted">No sign-in records.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}
