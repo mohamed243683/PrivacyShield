@@ -29,7 +29,10 @@ print("Hash OK")
 conn = db.connect()
 blocked = conn.execute("SELECT * FROM blocked_ips").fetchall()
 alerts = conn.execute("SELECT time, type, ip, username, details FROM alerts").fetchall()
-locked = conn.execute("SELECT username FROM users WHERE is_locked = 1").fetchall()
+# accounts to keep locked: the ones locked now, plus every account named in a breach alert (R2, R4).
+# the alerts matter because an attacker may have deleted the user rows, and then "locked now" misses them
+locked = conn.execute("SELECT username FROM users WHERE is_locked = 1"
+                      " UNION SELECT username FROM alerts WHERE type IN ('R2', 'R4')").fetchall()
 conn.close()
 
 def running(pid):

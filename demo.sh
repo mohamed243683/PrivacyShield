@@ -8,8 +8,9 @@
 #   ./demo.sh privilege    least privilege before/after                                -> evidence/privilege_<time>/
 #
 # Full demo: reset -> live detector on -> normal traffic (no alerts) -> backup -> brute force
-# (R1 alert, IP blocked) -> least privilege check -> insider night export (R4 alert, account locked)
-# -> customer data deleted -> restore -> row counts and balances match the backup.
+# (R1 alert, IP blocked) -> second attacker while the detector is down gets in, detector finds it
+# (R2/R3, IP blocked, account locked) -> least privilege check -> insider night export (R4 alert,
+# account locked) -> customer data deleted -> restore -> row counts and balances match the backup.
 
 set -u
 cd "$(dirname "$0")"
@@ -143,6 +144,8 @@ step "2. Backup"
 $PY backup.py
 BACKUP_TIME=$(now)
 counts "1 at backup"
+AHMED_BEFORE=$($PY admin.py balance ahmed | head -1)
+echo "  $AHMED_BEFORE"
 
 step "3. Brute force on ahmed from 10.0.0.66 (detector is watching live)"
 $PY attack.py | tee "$OUT/attack.txt" | tail -4
@@ -154,6 +157,20 @@ check "attacker never got in" "! grep -q SUCCESS $OUT/attack.txt"
 step "3b. Same attacker tries again"
 $PY attack.py | tee "$OUT/attack_again.txt" | tail -1
 check "refused on the very first try" "grep -q '123456 -> BLOCKED' $OUT/attack_again.txt"
+
+step "3c. Breach: a second attacker (10.0.0.88) while the detector is DOWN - fails, then a success"
+pkill -f "detector.py --live"
+$PY attack.py 10.0.0.88 | tee "$OUT/breach_attack.txt" | tail -3
+check "attacker got in after many fails (detector was down)" "grep -q SUCCESS $OUT/breach_attack.txt"
+echo "  Detector back up, checking the whole log (batch mode):"
+$PY detector.py | tee "$OUT/detector_batch.txt" | grep "10.0.0.88" | sed 's/^/  detector | /'
+check "R2 alert: 5+ fails from one IP followed by a success" "grep -q 'R2 Success after 70 fails - account: ahmed - IP 10.0.0.88' $OUT/detector_batch.txt"
+check "R3 alert: the attacker opened ahmed's data" "grep -q 'R3 Data viewed' $OUT/detector_batch.txt"
+check "mitigation: 10.0.0.88 blocked and ahmed locked" "$PY admin.py status | grep \"10.0.0.88\" > /dev/null && $PY admin.py status | grep \"'ahmed'\" > /dev/null"
+$PY admin.py balance ahmed | head -2
+( $PY -u detector.py --live >> "$OUT/detector_live.txt" 2>&1 & )
+sleep 1
+SHOWN=$(wc -l < "$OUT/detector_live.txt")
 
 step "4. Least privilege: staff vs admin"
 $PY privilege_check.py | tee "$OUT/privilege.txt"
@@ -192,7 +209,10 @@ AFTER=$(tail -1 "$OUT/row_counts.csv" | cut -d, -f2-4)
 check "users, transactions and total balance match the backup ($BEFORE)" "[ '$BEFORE' = '$AFTER' ]"
 check "app answers again" "curl -s -o /dev/null -w '%{http_code}' $URL/login | grep -q 200"
 check "attacker 10.0.0.66 is still blocked" "curl -s -o /dev/null -w '%{http_code}' -H 'X-Forwarded-For: 10.0.0.66' $URL/account | grep -q 403"
-check "samir is still locked" "$PY admin.py status | grep -q \"'samir'\""
+check "samir is still locked" "$PY admin.py status | grep \"'samir'\" > /dev/null"
+check "ahmed's stolen money is back ($AHMED_BEFORE)" "[ \"\$($PY admin.py balance ahmed | head -1)\" = '$AHMED_BEFORE' ]"
+check "ahmed stays locked until he gets a new password" "$PY admin.py status | grep \"'ahmed'\" > /dev/null"
+check "breach attacker 10.0.0.88 is still blocked" "$PY admin.py status | grep 10.0.0.88 > /dev/null"
 check "alerts kept after the restore" "[ \"\$(tail -1 $OUT/row_counts.csv | cut -d, -f6)\" -ge 2 ]"
 
 # ---------------------------------------------------------------- evidence and summary

@@ -1,0 +1,8 @@
+[ALERT]  R1 Brute force - IP 10.0.0.66 - 5 fails in 2s - target: ahmed
+   -> blocked IP 10.0.0.66
+[ALERT]  R1 Brute force - IP 10.0.0.88 - 5 fails in 1s - target: ahmed
+   -> blocked IP 10.0.0.88
+[BREACH] R2 Success after 70 fails - account: ahmed - IP 10.0.0.88
+   -> locked 'ahmed', killed session, password reset required
+[BREACH] R3 Data viewed - account page viewed (name, national ID, phone, balance, transactions) - IP 10.0.0.88
+[BREACH] R3 Data viewed - statement downloaded as CSV - IP 10.0.0.88

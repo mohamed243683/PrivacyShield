@@ -32,4 +32,3 @@ WORK_END = 18
 
 BACKUP_EVERY = 15  # minutes
 KEEP_BACKUPS = 5
-#pmoro

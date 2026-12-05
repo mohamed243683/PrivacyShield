@@ -1,0 +1,108 @@
+
+=== 0. Fresh database, start the app and the live detector
+Fresh database with 20 customers, log cleared
+  detector | Watching logs/login.log (rule: 5 fails in 60s)
+  security console: http://127.0.0.1:5050/admin/alerts (log in as admin / admin_secure1)
+
+=== 1. Normal day: 12 customers log in, some with typos
+mostafa: logged in and checked account
+dina: logged in and checked account
+amr: logged in and checked account
+  PASS  no alerts from normal traffic
+
+=== 2. Backup
+Backup saved: backups/nilepay_2026-12-05_03-33-34.db
+1 at backup,23,160,2016156.64,0,0
+  Ahmed Hassan: EGP 31,201.03
+
+=== 3. Brute force on ahmed from 10.0.0.66 (detector is watching live)
+  12345678 -> fail
+  12345 -> fail
+  qwerty -> fail
+  1234567 -> BLOCKED. NilePay stopped us.
+  detector | [ALERT]  R1 Brute force - IP 10.0.0.66 - 5 fails in 2s - target: ahmed
+  detector |    -> blocked IP 10.0.0.66
+  PASS  R1 alert raised for 10.0.0.66
+  PASS  attacker was blocked
+  PASS  attacker never got in
+
+=== 3b. Same attacker tries again
+  123456 -> BLOCKED. NilePay stopped us.
+  PASS  refused on the very first try
+
+=== 3c. Breach: a second attacker (10.0.0.88) while the detector is DOWN - fails, then a success
+  ahmed1990 -> SUCCESS after 21.4s
+  stole account data -> stolen_ahmed.csv
+  moved EGP 31201.03 to x_mule
+  PASS  attacker got in after many fails (detector was down)
+  Detector back up, checking the whole log (batch mode):
+  detector | [ALERT]  R1 Brute force - IP 10.0.0.88 - 5 fails in 1s - target: ahmed
+  detector |    -> blocked IP 10.0.0.88
+  detector | [BREACH] R2 Success after 70 fails - account: ahmed - IP 10.0.0.88
+  detector | [BREACH] R3 Data viewed - account page viewed (name, national ID, phone, balance, transactions) - IP 10.0.0.88
+  detector | [BREACH] R3 Data viewed - statement downloaded as CSV - IP 10.0.0.88
+  PASS  R2 alert: 5+ fails from one IP followed by a success
+  PASS  R3 alert: the attacker opened ahmed's data
+  PASS  mitigation: 10.0.0.88 blocked and ahmed locked
+Ahmed Hassan: EGP 0.00
+  2026-12-05  Transfer to x_mule   -31,201.03
+
+=== 4. Least privilege: staff vs admin
+LEAST_PRIVILEGE = True in config.py (the app must have been started with the same value)
+
+1. Security page /admin/alerts
+   staff samir  -> 403 refused
+   admin        -> 200 allowed
+
+2. Staff export of customer data
+   rows returned: 10
+   first row:     ahmed,Ahmed Hassan,hidden,01044234785,0.0
+
+3. Read-only database connection (the app only uses it for the staff export and admin page when LEAST_PRIVILEGE = True)
+   SELECT ahmed  -> national_id=None, password_hash=None
+   UPDATE balance -> refused: not authorized
+   DELETE transactions -> refused: not authorized
+  PASS  staff refused on /admin/alerts
+  PASS  admin allowed on /admin/alerts
+  PASS  staff export capped and national IDs hidden
+  PASS  read-only connection refuses writes
+
+=== 5. Insider: samir (staff) exports customers at 02:14
+samir exported 10 customers at 02:14 -> stolen_all_customers.csv
+  detector | [INSIDER] R4 Night export - samir exported 10 customer records at 02:14 - IP 10.10.0.5
+  detector |    -> locked 'samir', killed session, password reset required
+  PASS  R4 alert raised for samir
+Export refused (403), samir's account is locked
+  PASS  samir is locked out on the next try
+
+=== 6. Incident: all transactions and customer accounts are deleted
+2 after incident,2,0,0.00,2,6
+  PASS  data is gone
+
+=== 7. Restore the latest backup
+1. nilepay_2026-12-05_03-33-34.db
+Which backup? (Enter = latest) Hash OK
+App stopped
+Database replaced with backups/nilepay_2026-12-05_03-33-34.db
+App is answering again. Restore took 0.3 seconds
+
+=== 8. Check the restore
+3 after restore,23,160,2016156.64,2,6
+  PASS  users, transactions and total balance match the backup (23,160,2016156.64)
+  PASS  app answers again
+  PASS  attacker 10.0.0.66 is still blocked
+  PASS  samir is still locked
+  PASS  ahmed's stolen money is back (Ahmed Hassan: EGP 31,201.03)
+  PASS  ahmed stays locked until he gets a new password
+  PASS  breach attacker 10.0.0.88 is still blocked
+  PASS  alerts kept after the restore
+
+=== Summary
+  Restore (restore.py: check hash, stop app, copy backup, start app, app answers): 0.3 s
+  Whole restore command, including Python start-up: 0.4 s
+  Backup was taken 28 s before the incident; rows written in that gap would be lost.
+  In this run nothing legitimate was written after the backup, so 0 rows were lost.
+  Configured backup interval (worst-case RPO): 15 minutes
+  Checks failed: 0
+  Evidence saved in evidence/run_2026-12-05_03-32-46/
+  The app is still running at http://127.0.0.1:5050 (stop it with: kill $(cat app.pid))

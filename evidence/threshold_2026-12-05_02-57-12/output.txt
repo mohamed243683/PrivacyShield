@@ -1,0 +1,32 @@
+
+=== Fresh database, app on, detector OFF (so we see how far each attack would get)
+Fresh database with 20 customers, log cleared
+
+=== Slow attack in the background (10.0.0.99, 4 tries a minute) + 3 rounds of normal traffic + fast attack
+  normal round 1: 4 typos
+  normal round 2: 9 typos
+  normal round 3: 8 typos
+  moved EGP 31201.03 to x_mule
+
+=== Threshold table
+Login attempts: 141, failed: 104 (73%)
+Users who typed a wrong password at least once: 11 of 13
+Most fails from one IP within 60s:
+  10.0.0.66       70
+  10.0.0.99       4
+  192.168.1.15    2
+  192.168.1.18    2
+  192.168.1.14    2
+Current rule: 5 fails in 60s
+
+Threshold table (10 normal IPs with typos, 2 attacking IPs: 10.0.0.99, 10.0.0.66)
+  fails in 60s   false positives   missed attacks
+  2              6                 0
+  3              0                 0
+  4              0                 0
+  5              0                 1 (10.0.0.99)  <- current rule
+  6              0                 1 (10.0.0.99)
+  7              0                 1 (10.0.0.99)
+  8              0                 1 (10.0.0.99)
+  9              0                 1 (10.0.0.99)
+  10             0                 1 (10.0.0.99)

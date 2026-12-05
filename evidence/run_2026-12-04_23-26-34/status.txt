@@ -1,5 +1,0 @@
-Alerts:
-  R1  10.0.0.66  5 fails in 2s - target: ahmed
-  R4  10.10.0.5  samir exported 10 customer records at 02:14
-Blocked IPs: ['10.0.0.66']
-Locked accounts: ['samir']

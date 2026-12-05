@@ -1,0 +1,136 @@
+{"event": "login", "ip": "192.168.1.10", "username": "mona", "result": "success", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:31:31"}
+{"event": "view_account", "ip": "192.168.1.10", "username": "mona", "time": "2026-12-05T03:31:32"}
+{"event": "view_account", "ip": "192.168.1.10", "username": "mona", "time": "2026-12-05T03:31:32"}
+{"event": "login", "ip": "192.168.1.11", "username": "youssef", "result": "success", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:31:35"}
+{"event": "view_account", "ip": "192.168.1.11", "username": "youssef", "time": "2026-12-05T03:31:35"}
+{"event": "view_account", "ip": "192.168.1.11", "username": "youssef", "time": "2026-12-05T03:31:35"}
+{"event": "login", "ip": "192.168.1.12", "username": "nour", "result": "success", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:31:37"}
+{"event": "view_account", "ip": "192.168.1.12", "username": "nour", "time": "2026-12-05T03:31:37"}
+{"event": "view_account", "ip": "192.168.1.12", "username": "nour", "time": "2026-12-05T03:31:37"}
+{"event": "login", "ip": "192.168.1.13", "username": "karim", "result": "success", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:31:39"}
+{"event": "view_account", "ip": "192.168.1.13", "username": "karim", "time": "2026-12-05T03:31:39"}
+{"event": "view_account", "ip": "192.168.1.13", "username": "karim", "time": "2026-12-05T03:31:39"}
+{"event": "login", "ip": "192.168.1.14", "username": "salma", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:31:40"}
+{"event": "login", "ip": "192.168.1.14", "username": "salma", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:31:42"}
+{"event": "login", "ip": "192.168.1.14", "username": "salma", "result": "success", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:31:44"}
+{"event": "view_account", "ip": "192.168.1.14", "username": "salma", "time": "2026-12-05T03:31:44"}
+{"event": "view_account", "ip": "192.168.1.14", "username": "salma", "time": "2026-12-05T03:31:44"}
+{"event": "login", "ip": "192.168.1.15", "username": "omar", "result": "success", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:31:46"}
+{"event": "view_account", "ip": "192.168.1.15", "username": "omar", "time": "2026-12-05T03:31:46"}
+{"event": "view_account", "ip": "192.168.1.15", "username": "omar", "time": "2026-12-05T03:31:46"}
+{"event": "login", "ip": "192.168.1.16", "username": "hana", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:31:49"}
+{"event": "login", "ip": "192.168.1.16", "username": "hana", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:31:51"}
+{"event": "login", "ip": "192.168.1.16", "username": "hana", "result": "success", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:31:53"}
+{"event": "view_account", "ip": "192.168.1.16", "username": "hana", "time": "2026-12-05T03:31:53"}
+{"event": "view_account", "ip": "192.168.1.16", "username": "hana", "time": "2026-12-05T03:31:53"}
+{"event": "login", "ip": "192.168.1.17", "username": "tarek", "result": "success", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:31:55"}
+{"event": "view_account", "ip": "192.168.1.17", "username": "tarek", "time": "2026-12-05T03:31:55"}
+{"event": "view_account", "ip": "192.168.1.17", "username": "tarek", "time": "2026-12-05T03:31:55"}
+{"event": "login", "ip": "192.168.1.18", "username": "laila", "result": "success", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:31:57"}
+{"event": "view_account", "ip": "192.168.1.18", "username": "laila", "time": "2026-12-05T03:31:57"}
+{"event": "view_account", "ip": "192.168.1.18", "username": "laila", "time": "2026-12-05T03:31:57"}
+{"event": "login", "ip": "192.168.1.19", "username": "mostafa", "result": "success", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:31:58"}
+{"event": "view_account", "ip": "192.168.1.19", "username": "mostafa", "time": "2026-12-05T03:31:58"}
+{"event": "view_account", "ip": "192.168.1.19", "username": "mostafa", "time": "2026-12-05T03:31:58"}
+{"event": "login", "ip": "192.168.1.20", "username": "dina", "result": "success", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:01"}
+{"event": "view_account", "ip": "192.168.1.20", "username": "dina", "time": "2026-12-05T03:32:01"}
+{"event": "view_account", "ip": "192.168.1.20", "username": "dina", "time": "2026-12-05T03:32:01"}
+{"event": "login", "ip": "192.168.1.21", "username": "amr", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:02"}
+{"event": "login", "ip": "192.168.1.21", "username": "amr", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:04"}
+{"event": "login", "ip": "192.168.1.21", "username": "amr", "result": "success", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:06"}
+{"event": "view_account", "ip": "192.168.1.21", "username": "amr", "time": "2026-12-05T03:32:06"}
+{"event": "view_account", "ip": "192.168.1.21", "username": "amr", "time": "2026-12-05T03:32:06"}
+{"event": "login", "ip": "10.0.0.66", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:10"}
+{"event": "login", "ip": "10.0.0.66", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:10"}
+{"event": "login", "ip": "10.0.0.66", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:11"}
+{"event": "login", "ip": "10.0.0.66", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:11"}
+{"event": "login", "ip": "10.0.0.66", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:11"}
+{"event": "login", "ip": "10.0.0.66", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:11"}
+{"event": "login", "ip": "10.0.0.66", "username": "ahmed", "result": "blocked", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:11"}
+{"event": "login", "ip": "10.0.0.66", "username": "ahmed", "result": "blocked", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:13"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:13"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:13"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:14"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:14"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:14"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:15"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:15"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:15"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:15"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:16"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:16"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:16"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:17"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:17"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:17"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:17"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:18"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:18"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:18"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:19"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:19"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:19"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:20"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:20"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:20"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:20"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:21"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:21"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:21"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:22"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:22"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:22"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:23"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:23"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:23"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:23"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:24"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:24"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:24"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:25"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:25"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:25"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:26"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:26"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:26"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:26"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:27"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:27"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:27"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:28"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:28"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:28"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:29"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:29"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:29"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:29"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:30"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:30"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:30"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:31"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:31"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:31"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:31"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:32"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:32"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:32"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:33"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:33"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:33"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "fail", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:34"}
+{"event": "login", "ip": "10.0.0.88", "username": "ahmed", "result": "success", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T03:32:34"}
+{"event": "view_account", "ip": "10.0.0.88", "username": "ahmed", "time": "2026-12-05T03:32:34"}
+{"event": "view_account", "ip": "10.0.0.88", "username": "ahmed", "time": "2026-12-05T03:32:34"}
+{"event": "export_statement", "ip": "10.0.0.88", "username": "ahmed", "time": "2026-12-05T03:32:34"}
+{"event": "transfer", "ip": "10.0.0.88", "username": "ahmed", "to": "x_mule", "amount": 31201.03, "time": "2026-12-05T03:32:34"}
+{"event": "view_account", "ip": "10.0.0.88", "username": "ahmed", "time": "2026-12-05T03:32:34"}
+{"event": "login", "ip": "10.10.0.5", "username": "samir", "result": "success", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T11:00:00"}
+{"event": "view_account", "ip": "10.10.0.5", "username": "samir", "time": "2026-12-05T11:00:00"}
+{"event": "login", "ip": "10.10.0.2", "username": "admin", "result": "success", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T11:00:00"}
+{"event": "denied", "ip": "10.10.0.5", "username": "samir", "path": "/admin/alerts", "time": "2026-12-05T11:00:00"}
+{"event": "staff_export", "ip": "10.10.0.5", "username": "samir", "rows": 10, "time": "2026-12-05T11:00:00"}
+{"event": "login", "ip": "10.10.0.5", "username": "samir", "result": "success", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T02:14:00"}
+{"event": "view_account", "ip": "10.10.0.5", "username": "samir", "time": "2026-12-05T02:14:00"}
+{"event": "staff_export", "ip": "10.10.0.5", "username": "samir", "rows": 10, "time": "2026-12-05T02:14:00"}
+{"event": "login", "ip": "10.10.0.5", "username": "samir", "result": "locked", "user_agent": "python-requests/2.32.5", "time": "2026-12-05T02:14:00"}
+{"event": "blocked_request", "ip": "10.0.0.66", "username": "", "path": "/account", "time": "2026-12-05T03:32:38"}

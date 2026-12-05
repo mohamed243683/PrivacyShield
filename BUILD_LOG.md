@@ -2,7 +2,7 @@
 
 PrivacyShield - Data Privacy (26CSCN26H), Coursework Option 3
 
-Team: Mohamed Hazem Emam (Hazem), Marwan Mohamed Nabil (Marwan)
+Team: Mohamed Hazem Emam (Hazem), Marwan Mohamed Nabil (Marwan), Mohamed Ghazaly (Ghazaly), Tarek Waleed (Tarek)
 
 ## Design notes
 
@@ -25,6 +25,7 @@ Tools: Python 3.9 (macOS system Python), Flask 3.1, Werkzeug 3.1, requests 2.32,
 
 | Command | What it does |
 |---|---|
+| `python -m unittest -v` | 27 automated tests (login, mitigation, least privilege, transfers, rules R1-R4) |
 | `./demo.sh` | Whole demo end to end with PASS/FAIL checks, saves evidence to `evidence/` |
 | `PAUSE=1 ./demo.sh` | Same, waits for Enter before each step |
 | `./demo.sh privilege` | Least privilege before/after |
@@ -45,19 +46,21 @@ Tools: Python 3.9 (macOS system Python), Flask 3.1, Werkzeug 3.1, requests 2.32,
 
 ## Log
 
-Dates for the first five rows are still to be filled in. Git shows all commits on 4 Dec 2026 because the code was pushed together.
-
 | Date | Who | What was done |
 |---|---|---|
-| | Hazem | Flask app, database, login and logging |
-| | Marwan | Normal traffic script, attack script and wordlist |
-| | Hazem | Detector rules R1-R4, threshold config, auto blocking, `measure.py` |
-| | Marwan | Insider script, backup, restore, app lockout, runbook |
-| | Hazem, Marwan | Tested the full demo end to end |
-| 2026-12-04 | Marwan | Audit of the code against the brief; macOS fixes (password hashing, port 5050, double-start check) |
-| 2026-12-04 | Marwan | Mitigation on every request (blocked IP, locked session); least privilege (admin role, read-only connection, export cap, `privilege_check.py`); threshold table in `measure.py`; `admin.py block`/`lock` |
-| 2026-12-04 | Marwan | `demo.sh` with checks; `restore.py` timing without fixed sleeps; 3 full runs plus privilege and threshold runs saved in `evidence/` |
-| 2026-12-04 | Marwan | Updated README, RUNBOOK (measured RTO/RPO, communications plan) and this build log |
+| Week 2 | Ghazaly, Tarek | Project proposal |
+| 28-30 Nov 2026 | Hazem | Flask app, database, login and logging |
+| 28-30 Nov 2026 | Marwan | Normal traffic script, attack script and wordlist |
+| 30 Nov-3 Dec 2026 | Hazem | Detector rules R1-R4, threshold config, auto blocking, `measure.py` |
+| 30 Nov-3 Dec 2026 | Marwan | Insider script, backup, restore, app lockout, runbook |
+| 4 Dec 2026 | Hazem, Marwan | Tested the full demo end to end |
+| 4-5 Dec 2026 | Ghazaly | Testing and review of the demo, code and documentation |
+| 28 Nov-5 Dec 2026 | Tarek | Research for the final report |
+| 4 Dec 2026 | Marwan | Audit of the code against the brief; macOS fixes (password hashing, port 5050, double-start check) |
+| 4 Dec 2026 | Marwan | Mitigation on every request (blocked IP, locked session); least privilege (admin role, read-only connection, export cap, `privilege_check.py`); threshold table in `measure.py`; `admin.py block`/`lock` |
+| 4 Dec 2026 | Marwan | `demo.sh` with checks; `restore.py` timing without fixed sleeps; 3 full runs plus privilege and threshold runs saved in `evidence/` |
+| 4 Dec 2026 | Marwan | Updated README, RUNBOOK (measured RTO/RPO, communications plan) and this build log |
+| 5 Dec 2026 | Marwan | Demo step showing R2 (fails then a success) with automatic block and lock; 27 automated tests (`test_nilepay.py`); runbook cut to one page; contribution statement in the brief's format; fresh evidence runs |
 
 ## Problems we hit
 
@@ -71,3 +74,4 @@ Dates for the first five rows are still to be filled in. Git shows all commits o
 - A blocked IP was only refused at `/login`. A session it already had could still view, export and transfer money (we tested it: 10 EGP moved after the block). Now every request from a blocked IP gets 403, and a locked account's session ends on its next request.
 - `restore.py` reported 2.0 s, but that was mostly two fixed `sleep(1)` calls. It now waits for the app to really stop and really answer again: 0.3 s.
 - Running the batch detector twice saved every alert twice. It now skips alerts already in the table.
+- The new demo step found a restore bug: the incident deleted ahmed's row, so `restore.py` didn't know he was locked, and the old backup brought him back **unlocked**, with the password the attacker knew. `restore.py` now also re-locks every account named in an R2 or R4 alert, because the alerts survive the restore.

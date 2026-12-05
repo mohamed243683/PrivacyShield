@@ -1,0 +1,9 @@
+Alerts:
+  R1  10.0.0.66  5 fails in 1s - target: ahmed
+  R1  10.0.0.88  5 fails in 1s - target: ahmed
+  R2  10.0.0.88  Success after 70 fails - account: ahmed
+  R3  10.0.0.88  account page viewed (name, national ID, phone, balance, transactions)
+  R3  10.0.0.88  statement downloaded as CSV
+  R4  10.10.0.5  samir exported 10 customer records at 02:14
+Blocked IPs: ['10.0.0.66', '10.0.0.88']
+Locked accounts: ['ahmed', 'samir']

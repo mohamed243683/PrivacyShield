@@ -2,7 +2,7 @@
 
 Data Privacy (26CSCN26H), British University in Egypt - Coursework Option 3: Data Breach Detection & Recovery Build
 
-Team: Mohamed Hazem Emam, Marwan Mohamed Nabil
+Team: Mohamed Hazem Emam, Marwan Mohamed Nabil, Mohamed Ghazaly, Tarek Waleed
 
 NilePay is a small fake bank built for this project. We attack it (password brute force and an insider export), detect both from the login log, block or lock the attacker automatically, limit what staff can see (least privilege), then delete the data and restore it from a backup.
 
@@ -40,7 +40,17 @@ python app.py                # http://127.0.0.1:5050
 
 ## Running the demo
 
-One command runs the whole thing and checks every step (about 1.5 minutes):
+### Automated tests
+
+```
+python -m unittest -v        # 27 tests, about 6 seconds, on a temporary database
+```
+
+They cover login and password hashing, blocking and locking (including sessions that already exist), `APP_LOCKOUT`, least privilege (admin vs staff vs customer, export cap, read-only connection), transfers and bad input, and rules R1, R2 and R4.
+
+### End-to-end demo
+
+One command runs the whole thing and checks every step (about 2 minutes):
 
 ```
 ./demo.sh              # full demo, prints PASS/FAIL for each check
@@ -55,11 +65,12 @@ What `./demo.sh` does:
 2. **Normal day:** 12 customers log in, some with typos. Check: no alerts.
 3. **Backup:** `backup.py`, and records the row counts.
 4. **Brute force:** `attack.py` against `ahmed`. The live detector raises R1 and blocks the IP after about 6 tries, and the attacker never gets in. A second attempt is refused on the first try.
-5. **Least privilege:** `privilege_check.py`. Staff is refused on `/admin/alerts` and the admin is allowed. The staff export is capped at 10 rows with national IDs hidden. The read-only connection refuses writes.
-6. **Insider:** `insider.py` exports customers at 02:14. The live detector raises R4 and locks samir, and his next try is refused.
-7. **Incident:** deletes every transaction and customer account.
-8. **Restore:** `restore.py` with the latest backup.
-9. **Proof:** users, transactions and total balance match the backup. The app answers, the attacker is still blocked, samir is still locked and the alerts are kept.
+5. **Breach while the detector is down:** a second attacker (`10.0.0.88`) gets in after 70 fails and moves ahmed's money. The detector, back up, checks the log: R2 (fails then a success) and R3 fire, `10.0.0.88` is blocked and ahmed is locked.
+6. **Least privilege:** `privilege_check.py`. Staff is refused on `/admin/alerts` and the admin is allowed. The staff export is capped at 10 rows with national IDs hidden. The read-only connection refuses writes.
+7. **Insider:** `insider.py` exports customers at 02:14. The live detector raises R4 and locks samir, and his next try is refused.
+8. **Incident:** deletes every transaction and customer account.
+9. **Restore:** `restore.py` with the latest backup.
+10. **Proof:** users, transactions and total balance match the backup, and ahmed's stolen money is back. The app answers, both attackers are still blocked, ahmed and samir are still locked and the alerts are kept.
 
 Every run saves its output to `evidence/run_<date-time>/`. Each folder has `output.txt`, `detector_live.txt`, `row_counts.csv`, `login.log`, `restore.txt` and `summary.txt`.
 
@@ -81,7 +92,7 @@ Run `python admin.py reset` and `python app.py` first. Keep `python detector.py 
 | Check data | `python admin.py balance ahmed` |
 | Unlock | `python admin.py new-password ahmed NewPass2026`, `python admin.py unblock 10.0.0.66` |
 
-**Showing the full breach (R2 and R3):** with the live detector running, the attacker is stopped at R1 and never gets in. To show a successful breach:
+**Showing the full breach (R2 and R3) by hand:** with the live detector running, the attacker is stopped at R1 and never gets in. To show a successful breach:
 
 1. Stop the detector.
 2. Run `python attack.py`. It gets in on try 71 and moves ahmed's money to `x_mule`.
@@ -107,17 +118,17 @@ After that ahmed is locked, so any new attack on him gets "account locked" befor
 
 ### Why 5 fails in 60 seconds
 
-`./demo.sh threshold` sends 3 rounds of normal traffic, a fast attack and a slow attack (4 tries a minute) with the detector off. `measure.py` then counts the most fails each IP made in any 60 s window. Result from `evidence/threshold_2026-12-04_23-28-03/measure.txt`:
+`./demo.sh threshold` sends 3 rounds of normal traffic, a fast attack and a slow attack (4 tries a minute) with the detector off. `measure.py` then counts the most fails each IP made in any 60 s window. Result from `evidence/threshold_2026-12-05_02-57-12/measure.txt`:
 
 | Threshold (fails in 60 s) | False positives (normal IPs) | Missed attacks |
 |---|---|---|
-| 2 | 3 | 0 |
+| 2 | 6 | 0 |
 | 3 | 0 | 0 |
 | 4 | 0 | 0 |
 | **5 (our rule)** | **0** | **1 (slow attack)** |
 | 6-10 | 0 | 1 (slow attack) |
 
-- The worst normal IP made 2 fails in 60 s in this run, and 3 in an earlier run, because the typos are random.
+- The worst normal IP made 2 fails in 60 s in this run. Earlier test runs reached 3, because the typos are random.
 - We keep 5 for a margin above normal users.
 - A slow attack can stay under any per-minute limit, so lowering the number does not really fix it. Counting fails per account over a longer time would.
 
@@ -131,7 +142,7 @@ SQLite has no users or roles, so we enforce it in the app and on the database co
   - a `set_authorizer` callback refuses anything that isn't a read, and returns `national_id` and `password_hash` as empty.
 - A staff export returns at most 10 customers (`STAFF_EXPORT_LIMIT`).
 
-Before/after, from `./demo.sh privilege` (`evidence/privilege_2026-12-04_23-27-47/`):
+Before/after, from `./demo.sh privilege` (`evidence/privilege_2026-12-05_02-56-55/`):
 
 | | `LEAST_PRIVILEGE=off` | on |
 |---|---|---|
@@ -166,17 +177,18 @@ Nothing else depends on DEMO_MODE.
 
 **The risk of leaving it on:** any client can fake its IP (to dodge R1, or to get someone else blocked) and fake its log time (to spread fails outside the 60 s window). In a real deployment it must be off, and the IP and time must come from our own server.
 
-## Results (measured on a MacBook, 4 Dec 2026)
+## Results (measured on a MacBook, 5 Dec 2026)
 
 | What | Result |
 |---|---|
-| End-to-end demo | 3 runs, 17/17 checks passed each time (`evidence/run_*`) |
-| Brute force, detector off | Gets in on try 71, after 70 fails, in about 21 s |
+| Automated tests | 27/27 passed (`python -m unittest -v`) |
+| End-to-end demo | 2 runs, 24/24 checks passed each time (`evidence/run_*`) |
+| Brute force, detector off | Gets in on try 71, after 70 fails, in about 21 s. The detector then raises R2 and R3, blocks the IP and locks ahmed |
 | Brute force, live detector | R1 after 5 fails, blocked on attempt 7, never gets in |
 | Normal traffic | No alerts (worst normal IP: 2-3 fails in 60 s) |
 | Insider | Daytime export: no alert. Night export: R4, samir locked, next try refused |
 | Least privilege | Staff 403 on admin page. Export 20 → 10 rows, national IDs hidden |
-| Restore | 0.3 s (hash check, stop app, copy, restart, app answers). Users 23, transactions 160, total balance EGP 2,016,156.64 before and after |
+| Restore | 0.3 s (hash check, stop app, copy, restart, app answers). Users 23, transactions 160, total balance EGP 2,016,156.64 before and after; ahmed's EGP 31,201.03 back |
 
 ## Files
 
@@ -193,6 +205,7 @@ Nothing else depends on DEMO_MODE.
 | `backup.py`, `restore.py` | Backup with SHA-256 hash, timed restore | Marwan |
 | `admin.py` | Reset, status, balance, new password, unblock | Hazem, Marwan |
 | `demo.sh` | End-to-end demo with checks, saves evidence | Marwan |
+| `test_nilepay.py` | 27 automated tests | Marwan |
 | `evidence/` | Output of our demo runs for the report appendix | - |
 | `RUNBOOK.md` | What the team does when a breach happens | Marwan |
 | `BUILD_LOG.md`, `CONTRIBUTION.md` | Build log and contribution statement | Hazem, Marwan |
